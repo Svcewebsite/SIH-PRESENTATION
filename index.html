@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Smart RWH App: Sustainable Water Management</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom styles for water theme and responsiveness */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* Light Gray Background */
+            scroll-behavior: smooth; /* Smooth scrolling for anchor links */
+        }
+        .header-bg {
+            /* ADDED: Background image, size, and position */
+            background-image: url('https://www.switchon.org.in/wp-content/uploads/2022/03/blog-79-1-1648215596.jpg'); 
+            background-color: #1e40af; /* Deep Blue Fallback */
+            background-size: cover;
+            background-position: center;
+            position: relative; /* Needed for overlay and z-index */
+            overflow: hidden;
+        }
+        /* ADDED: Dark overlay for text readability */
+        .header-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.55); /* Dark overlay (55% opacity) */
+            z-index: 0;
+        }
+        .section-title {
+            position: relative;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 50%;
+            height: 4px;
+            background-color: #10b981; /* Emerald green accent */
+            border-radius: 9999px;
+        }
+        /* ADDED: Custom background for the Problem Statement box */
+        .problem-bg {
+            background-image: url('https://1.bp.blogspot.com/-y_psyAmPm7s/XdvEXMTAH0I/AAAAAAAAhyE/8guPVEGsqKUcW1xIn3TXuY-KSnjl9USygCLcBGAsYHQ/s1600/6%2B-%2BGroundwater%2Bcrisis%2Bin%2BIndia%2B-%2BEnvironment%2Band%2BEcology.png');
+            background-size: contain; 
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: #1f2937; /* Dark gray fallback */ 
+            position: relative;
+            z-index: 1; /* Ensure content is layered correctly */
+        }
+        /* ADDED: Dark overlay for text readability on top of the image */
+        .problem-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.45); /* Dark overlay (45% opacity) */
+            border-radius: 0.75rem; /* Match rounded-xl */
+            z-index: 2;
+        }
+        /* Ensure content is above the overlay */
+        .problem-bg > * {
+            position: relative;
+            z-index: 3;
+        }
+        /* Custom bar chart styling for proportionality */
+        .bar-chart-container {
+            position: relative;
+        }
+        .critical-line {
+            position: absolute;
+            height: 100%;
+            top: 0;
+            /* Calculate the 100% line position relative to the max state (170% here) */
+            /* 100 / 170 * 100% ≈ 58.8% of the container width */
+            width: 58.8%; /* This corresponds to 100% exploitation on the 170% scale */
+            border-right: 3px dashed #ef4444; /* Red dashed line for criticality */
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* --- START NEW INFOGRAPHIC STYLES --- */
+        :root {
+            --water-flow: #4dc0b5;
+        }
+        .pit-diagram {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 650px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background-color: transparent; /* Allows the environment background to show */
+        }
+        
+        .environment-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Below the pit and roof */
+            /* Gradient to mimic Sky, Grass, and Soil layers */
+            background: linear-gradient(to bottom, 
+                #87CEEB 0%,      /* Sky Blue */
+                #87CEEB 20%,
+                #7CFC00 20%,     /* Green Grass */
+                #7CFC00 25%,
+                #C4A484 25%,     /* Lighter Sandstone/Tan */
+                #C4A484 100%
+            );
+        }
+
+        .ground-base {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px; 
+            background-color: #6B4F4F; /* Darker, compact earth color */
+            z-index: 10;
+            overflow: hidden;
+        }
+        
+        /* Keyframe Animation for Looping Water Fill */
+        @keyframes fillLoop {
+            0% { height: 0px; opacity: 0.8; }
+            10% { height: 0px; opacity: 0.8; } /* Pause before starting fill */
+            80% { height: 90px; opacity: 1; } /* Slow fill (70% of duration) */
+            90% { height: 90px; opacity: 1; } /* Hold full */
+            100% { height: 0px; opacity: 0; } /* Quick reset */
+        }
+
+        .groundwater-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0px; 
+            background-color: #1e40af; 
+            z-index: 11;
+            animation: fillLoop 15s linear infinite; /* 15 seconds per cycle, loops forever */
+        }
+        
+        .pit-structure {
+            position: absolute;
+            bottom: 100px; 
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            border-radius: 10px 10px 0 0;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            z-index: 20; /* Ensure pit is above the environment background */
+        }
+        .pit-layer {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: 500;
+            padding: 4px 0;
+            border-bottom: 1px dashed #ffffff30;
+        }
+        
+        /* --- Layer 1: Coarse Sand Texture (Refined - CSS Gradient) --- */
+        .layer-sand {
+            height: 10%;
+            background-color: #e5b870; 
+            font-size: 0.75rem;
+            color: #4a5568;
+            background-image: 
+                linear-gradient(90deg, transparent 50%, rgba(0, 0, 0, 0.1) 50%),
+                linear-gradient(0deg, rgba(160, 110, 70, 0.2) 2px, transparent 2px);
+            background-size: 4px 4px;
+        }
+        
+        /* --- Layer 2: Small Pebbles/River Stones Texture (Refined - CSS Gradient) --- */
+        .layer-pebbles {
+            height: 25%;
+            background-color: #a0a0a0; 
+            font-size: 0.875rem;
+            color: #374151;
+            background-image: 
+                radial-gradient(circle at 12px 8px, #7d7d7d 4px, transparent 4px), 
+                radial-gradient(circle at 25px 20px, #b0b0b0 5px, transparent 5px),
+                radial-gradient(circle at 35px 5px, #909090 3px, transparent 3px);
+            background-size: 40px 40px;
+        }
+        
+        /* --- Layer 3: Boulders/Stone Aggregates Texture (Refined - CSS Gradient) --- */
+        .layer-boulders {
+            height: 35%;
+            background-color: #555; 
+            font-size: 0.875rem;
+            color: white;
+            background-image: 
+                radial-gradient(circle at 10px 10px, #444 10px, transparent 10px), 
+                radial-gradient(circle at 45px 30px, #666 12px, transparent 12px),
+                radial-gradient(circle at 70px 50px, #777 8px, transparent 8px);
+            background-size: 80px 80px;
+        }
+        
+        /* --- Percolation Zone (Natural Soil) Texture (UPDATED to be Lighter) --- */
+        .layer-water-collection {
+            height: 30%;
+            background-color: #D2B48C; /* Light Tan/Khaki for loose soil */
+            color: #374151; /* Dark text for contrast */
+            font-size: 0.875rem;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, .05) 1px, transparent 1px, transparent 10px);
+            background-size: 10px 10px;
+            border-bottom: none; /* Removed the dashed border on the bottom layer */
+        }
+
+        .roof-surface {
+            width: 100%;
+            height: 50px;
+            background-color: #34495e; /* Darker color to stand out against sky */
+            position: absolute;
+            top: 20px;
+            left: 0;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .downpipe {
+            position: absolute;
+            top: 70px;
+            left: 50%; 
+            transform: translateX(-50%); 
+            width: 40px; 
+            height: 130px; /* Adjusted: Pipe now ends exactly at the top of the pit structure / sand layer (200px from top) */
+            background-color: #6ee7b7; 
+            border-radius: 5px;
+            z-index: 25; /* Above everything */
+        }
+        
+        .water-flow-line {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+        }
+
+        .water-path {
+            fill: none;
+            stroke: var(--water-flow);
+            stroke-width: 4;
+            stroke-dasharray: 10, 5;
+            animation: dash 5s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+        
+        .observation-pipe {
+            position: absolute;
+            bottom: 100px; 
+            right: calc(10% + 5px); 
+            width: 10px;
+            height: 250px;
+            background-color: #4a5568;
+            border-radius: 5px 5px 0 0;
+            z-index: 10;
+        }
+        /* --- END NEW INFOGRAPHIC STYLES --- */
+    </style>
+</head>
+<body>
+
+    <!-- Header / Hero Section (1. The Opening Hook) -->
+    <header class="header-bg text-white py-20 md:py-32">
+        <!-- ADDED: relative z-10 to ensure text sits above the background overlay -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <h1 class="text-xl font-semibold uppercase tracking-widest text-emerald-300 mb-4">
+                Sustainable Groundwater Management
+            </h1>
+            <h2 class="text-4xl sm:text-6xl font-extrabold leading-tight mb-6">
+                <span class="block">The Crisis: Water Scarcity</span>
+                <span class="block text-emerald-300 mt-2">The Opportunity: Every Rooftop a Water Source</span>
+            </h2>
+            <p class="text-xl text-indigo-200 max-w-3xl mx-auto">
+                Groundwater levels are declining rapidly. Every year, millions of liters of rainwater fall on our rooftops and simply go to waste. Capturing even a fraction of this could revolutionize our water security.
+            </p>
+            <div class="mt-10">
+                <!-- MODIFIED: Changed button to anchor tag linking to the #solution section -->
+                <a href="#solution" class="inline-block bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition duration-300 transform hover:scale-105">
+                    Explore the Solution
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Problem Statement Section (2. Bridging the Knowledge Gap) -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="md:grid md:grid-cols-2 md:gap-12 items-center">
+                <div class="order-2 md:order-1">
+                    <h3 class="text-sm font-semibold uppercase tracking-wider text-blue-600 mb-2">The Challenge</h3>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6 section-title">Bridging the Knowledge Gap</h2>
+                    <p class="text-gray-600 text-lg mb-6">
+                        Groundwater replenishment is essential, but existing guides (like CGWB manuals) are complex and inaccessible to the average citizen. We identified a major barrier: the lack of a simple, digital tool for individuals to check feasibility, design structures, and estimate costs for their specific location.
+                    </p>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex items-start">
+                            <span data-lucide="help-circle" class="w-6 h-6 text-emerald-500 mr-3 mt-1 flex-shrink-0"></span>
+                            <div>
+                                <span class="font-semibold">Feasibility Mystery:</span> People don't know if RWH is viable for their specific plot.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span data-lucide="construction" class="w-6 h-6 text-emerald-500 mr-3 mt-1 flex-shrink-0"></span>
+                            <div>
+                                <span class="font-semibold">Design Confusion:</span> Uncertainty about the correct recharge structure (pit, trench, or borewell) for their soil type.
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span data-lucide="wallet" class="w-6 h-6 text-emerald-500 mr-3 mt-1 flex-shrink-0"></span>
+                            <div>
+                                <span class="font-semibold">Cost Barrier:</span> No quick estimate of financial cost and long-term benefits.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <!-- This is the box that contains the 70% content, which the user wanted to keep -->
+                <div class="order-1 md:order-2 mt-10 md:mt-0 p-8 problem-bg rounded-xl shadow-2xl">
+                    <h4 class="text-2xl text-center text-emerald-400 font-bold mb-6 border-b border-emerald-500/50 pb-3">
+                        The Severity of Depletion
+                    </h4>
+                     <p class="text-7xl text-center text-white font-extrabold mb-4">
+                        <span data-lucide="water-off" class="w-20 h-20 mx-auto block mb-4 text-emerald-400"></span>
+                        70%
+                    </p>
+                    <p class="text-center text-white font-medium mb-10">
+                        of households lack the information needed to confidently start a Rainwater Harvesting project.
+                    </p>
+
+                    <div class="space-y-4 pt-4 border-t border-white/20">
+                        <div class="flex items-start space-x-4">
+                            <span data-lucide="droplets" class="w-8 h-8 text-blue-300 flex-shrink-0 mt-1"></span>
+                            <p class="text-lg text-white font-semibold">
+                                33% of India's districts are classified as water-stressed or over-exploited.
+                            </p>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <span data-lucide="activity" class="w-8 h-8 text-blue-300 flex-shrink-0 mt-1"></span>
+                            <p class="text-lg text-white font-semibold">
+                                Over-extraction in critical regions exceeds groundwater recharge rates by more than 2x.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- UPDATED SECTION: Geographic Severity -->
+    <section class="py-20 bg-blue-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-emerald-600 mb-2">The Crisis by Region</h3>
+                <h2 class="text-3xl font-bold text-gray-900 section-title mx-auto">Geographic Severity: Critical States</h2>
+            </div>
+            <div class="bg-white p-8 rounded-xl shadow-2xl max-w-4xl mx-auto">
+                 <h4 class="text-2xl text-center text-blue-800 font-bold mb-6 border-b border-blue-200 pb-3">
+                    Groundwater Exploitation Rate (Percentage of Units, %)
+                </h4>
+                <p class="text-base text-gray-600 text-center mb-6">
+                    Percentage of annual extractable groundwater resources currently utilized (100% indicates full utilization).
+                </p>
+
+                <!-- Bar Chart Container (Max 100% exploitation) -->
+                <div class="space-y-6 bar-chart-container p-4">
+                    
+                    <!-- Bar Item: Punjab (78%) - Dark Navy -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Punjab</span>
+                            <span class="text-gray-800">78%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <!-- Width: 78% -->
+                            <div class="bg-gray-800 rounded-full h-full" style="width: 78%;"></div> 
+                        </div>
+                    </div>
+
+                    <!-- Bar Item: Rajasthan (73%) - Dark Purple -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Rajasthan</span>
+                            <span class="text-indigo-700">73%</span>
+                        </div>
+                        <div class="w-full bg-indigo-200 rounded-full h-4 overflow-hidden">
+                             <!-- Width: 73% -->
+                            <div class="bg-indigo-700 rounded-full h-full" style="width: 73%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bar Item: Delhi (62%) - Pink/Magenta -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Delhi</span>
+                            <span class="text-pink-600">62%</span>
+                        </div>
+                        <div class="w-full bg-pink-200 rounded-full h-4 overflow-hidden">
+                             <!-- Width: 62% -->
+                            <div class="bg-pink-600 rounded-full h-full" style="width: 62%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Bar Item: Haryana (60%) - Coral/Red -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Haryana</span>
+                            <span class="text-red-500">60%</span>
+                        </div>
+                        <div class="w-full bg-red-200 rounded-full h-4 overflow-hidden">
+                             <!-- Width: 60% -->
+                            <div class="bg-red-500 rounded-full h-full" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bar Item: Tamil Nadu (55%) - Orange -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Tamil Nadu</span>
+                            <span class="text-orange-500">55%</span>
+                        </div>
+                        <div class="w-full bg-orange-200 rounded-full h-4 overflow-hidden">
+                             <!-- Width: 55% -->
+                            <div class="bg-orange-500 rounded-full h-full" style="width: 55%;"></div>
+                        </div>
+                    </div>
+                    
+                     <!-- Bar Item: Gujarat (48%) - Purple -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Gujarat</span>
+                            <span class="text-indigo-500">48%</span>
+                        </div>
+                        <div class="w-full bg-indigo-200 rounded-full h-4 overflow-hidden">
+                            <!-- Width: 48% -->
+                            <div class="bg-indigo-500 rounded-full h-full" style="width: 48%;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bar Item: Uttar Pradesh (45%) - Teal -->
+                    <div class="flex flex-col relative z-20">
+                        <div class="flex justify-between text-base font-semibold text-gray-900 mb-1">
+                            <span>Uttar Pradesh</span>
+                            <span class="text-teal-600">45%</span>
+                        </div>
+                        <div class="w-full bg-teal-200 rounded-full h-4 overflow-hidden">
+                            <!-- Width: 45% -->
+                            <div class="bg-teal-600 rounded-full h-full" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                    
+                </div>
+                <p class="text-xs text-gray-500 mt-6 text-right">
+                    Data is indicative of high-stress regional exploitation rates (CGWB, 2022).
+                </p>
+            </div>
+        </div>
+    </section>
+    <!-- END UPDATED SECTION -->
+    
+    <!-- NEW INFOGRAPHIC SECTION: The Core Mechanism -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-blue-600 mb-2">The Core Mechanism</h3>
+                <h2 class="text-3xl font-bold text-gray-900 section-title mx-auto">Visualizing the Recharge Pit Cycle</h2>
+            </div>
+            
+            <div class="flex flex-col justify-center">
+                <!-- Pit Diagram Container -->
+                <div id="pitDiagram" class="pit-diagram rounded-xl p-4 sm:p-6">
+                    
+                    <!-- Environment Background (Sky, Grass, Lighter Soil) -->
+                    <div class="environment-background"></div>
+                    
+                    <!-- Roof and Downpipe -->
+                    <div class="roof-surface flex items-center justify-center">
+                         <span class="text-lg font-bold text-white/80">Rooftop Catchment Area</span>
+                    </div>
+                    <div class="downpipe"></div>
+                    
+                    <!-- Groundwater Base (Animated Layer - Darker) -->
+                    <div class="ground-base">
+                        <!-- The looping animation is now applied directly to this element via CSS -->
+                        <div id="groundwaterFill" class="groundwater-fill"></div>
+                    </div>
+                    
+                    <!-- Groundwater Line (Overlay) -->
+                    <div class="absolute bottom-[95px] left-0 w-full flex items-center justify-center border-t-2 border-dashed border-blue-400 z-20">
+                        <span class="bg-white px-2 py-0.5 text-blue-600 text-sm font-bold rounded-full -mt-3 shadow-lg border border-blue-400">RISING GROUNDWATER LEVEL</span>
+                    </div>
+
+
+                    <!-- Recharge Pit Structure -->
+                    <div class="pit-structure h-[350px]">
+                        <!-- Water Path Overlay SVG (UPDATED for full flow) -->
+                        <div class="water-flow-line">
+                            <svg width="100%" height="100%" viewBox="0 0 400 350" preserveAspectRatio="none">
+                                <!-- Paths for water flow inside the pipe area (y=5 to y=35, the sand top) -->
+                                <path class="water-path" d="M 190 5 L 190 35" /> 
+                                <path class="water-path" d="M 210 5 L 210 35" /> 
+                                
+                                <!-- Path 3 (Left Winding Flow: y=35 through all layers to y=340) -->
+                                <path class="water-path" d="M 190 35 C 150 90, 200 150, 160 210 C 120 270, 200 310, 160 340" /> 
+                                
+                                <!-- Path 4 (Right Winding Flow: y=35 through all layers to y=340) -->
+                                <path class="water-path" d="M 210 35 C 250 90, 200 150, 240 210 C 280 270, 200 310, 240 340" /> 
+                            </svg>
+                        </div>
+
+                        <!-- Layers from Top to Bottom (Filtration) -->
+                        <div class="pit-layer layer-sand border-t-4 border-gray-600/50 pt-2">
+                            <span class="font-bold">Layer 1: Coarse Sand</span>
+                            <span class="text-xs text-gray-700">Initial Fine Filtration</span>
+                        </div>
+                        <div class="pit-layer layer-pebbles">
+                            <span class="font-bold">Layer 2: Small Pebbles (10-20 mm)</span>
+                            <span class="text-xs">Medium Filtration & Voids for Flow</span>
+                        </div>
+                        <div class="pit-layer layer-boulders">
+                            <span class="font-bold">Layer 3: Boulders/Stone Aggregates (40-60 mm)</span>
+                            <span class="text-xs">Primary Collection & High Permeability</span>
+                        </div>
+                        <!-- Percolation Zone (Now visually distinct) -->
+                        <div class="pit-layer layer-water-collection pt-4">
+                            <span class="font-bold text-xl">&#x2193;</span>
+                            <span class="font-bold">Percolation Zone (Natural Soil)</span>
+                            <span class="text-xs">Water soaks into the natural soil below.</span>
+                        </div>
+                    </div>
+
+                    <!-- Observation Pipe -->
+                    <div class="observation-pipe">
+                    </div>
+                </div>
+                
+                <p class="text-center text-gray-500 text-sm mt-8 max-w-lg mx-auto">
+                    <span class="font-bold text-blue-600">Observation Pipe:</span> Used to monitor the water level and measure the rate of recharge.
+                    <br>
+                    This visual is a key element that our app simplifies: calculating the precise dimensions and material requirements for this structure based on your location.
+                </p>
+
+            </div>
+        </div>
+    </section>
+    <!-- END NEW INFOGRAPHIC SECTION -->
+
+
+    <!-- Solution Overview (3. Proposed Solution: The Smart RWH App) -->
+    <!-- MODIFIED: Added id="solution" to the section to enable linking -->
+    <section id="solution" class="bg-blue-50 py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-4">The Smart RWH App</h2>
+            <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-12">
+                Our idea is simple: Build a web and mobile application to make the entire process accessible, personal, and actionable.
+            </p>
+
+            <div class="flex flex-col md:flex-row justify-center space-y-8 md:space-y-0 md:space-x-12">
+                <!-- Input Card -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-600 w-full md:w-1/3">
+                    <span data-lucide="map-pin" class="w-10 h-10 text-blue-600 mb-4 inline-block"></span>
+                    <h4 class="text-2xl font-bold mb-3 text-gray-800">Simple Inputs</h4>
+                    <p class="text-gray-600">Users input just a few details:</p>
+                    <ul class="text-left mt-4 space-y-2 font-medium text-gray-700">
+                        <li><span class="text-emerald-500 font-extrabold mr-2">&bull;</span> Location (GPS)</li>
+                        <li><span class="text-emerald-500 font-extrabold mr-2">&bull;</span> Roof Area</li>
+                        <li><span class="text-emerald-500 font-extrabold mr-2">&bull;</span> Number of Dwellers</li>
+                        <!-- ADDED: Rooftop Material and Open Space inputs -->
+                        <li><span class="text-emerald-500 font-extrabold mr-2">&bull;</span> Rooftop Material</li>
+                        <li><span class="text-emerald-500 font-extrabold mr-2">&bull;</span> Open Space (Impervious)</li>
+                    </ul>
+                </div>
+                
+                <!-- Arrow -->
+                <div class="flex items-center justify-center md:py-8">
+                    <span data-lucide="arrow-right" class="w-10 h-10 text-gray-400 rotate-90 md:rotate-0"></span>
+                </div>
+
+                <!-- Output Card -->
+                <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-emerald-600 w-full md:w-1/3">
+                    <span data-lucide="lightbulb" class="w-10 h-10 text-emerald-600 mb-4 inline-block"></span>
+                    <h4 class="text-2xl font-bold mb-3 text-gray-800">Personalized Results</h4>
+                    <p class="text-gray-600">The system generates tailored recommendations:</p>
+                    <ul class="text-left mt-4 space-y-2 font-medium text-gray-700">
+                        <li><span class="text-blue-500 font-extrabold mr-2">&bull;</span> Feasibility Score</li>
+                        <li><span class="text-blue-500 font-extrabold mr-2">&bull;</span> Structure Type</li>
+                        <li><span class="text-blue-500 font-extrabold mr-2">&bull;</span> Estimated Cost/Benefit</li>
+                    </ul>
+                </div>
+            </div>
+             <p class="text-base italic text-gray-500 mt-8">
+                The app acts as the bridge between scientific knowledge and everyday citizens.
+            </p>
+        </div>
+    </section>
+
+    <!-- Core Capabilities (4. Key Features at a Glance) -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-emerald-600 mb-2">Core Platform</h3>
+                <h2 class="text-3xl font-bold text-gray-900 section-title mx-auto">Key Features at a Glance</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feasibility Check -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="check-circle" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Feasibility Check</h4>
+                    <p class="text-gray-600">Instant score for rooftop RWH viability at any user-defined location.</p>
+                </div>
+                <!-- Design Guidance -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="box" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Design Guidance & Sizing</h4>
+                    <p class="text-gray-600">Suggested structures (pit/trench) based on local soil type and rainfall data.</p>
+                </div>
+                <!-- Hydro Data -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="cloud-rain" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Local Hydro Data</h4>
+                    <p class="text-gray-600">Access local aquifer, groundwater depth, and rainfall history information.</p>
+                </div>
+                <!-- Financials -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="trending-up" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Financial Analysis</h4>
+                    <p class="text-gray-600">Real-time cost estimation with a comprehensive cost–benefit analysis.</p>
+                </div>
+                <!-- Accessibility -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="globe" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Regional Accessibility</h4>
+                    <p class="text-gray-600">Interface and guidance available in multiple regional languages for community-wide adoption.</p>
+                </div>
+                <!-- QR Certification -->
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+                    <span data-lucide="award" class="w-8 h-8 text-blue-600 mb-3"></span>
+                    <h4 class="text-xl font-semibold mb-2 text-gray-800">Digital Certification</h4>
+                    <p class="text-gray-600">QR-enabled "Jal Sandesh" certificates simplify subsidy and tax rebate applications.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Differentiators (5. The Advanced Stack) -->
+    <section class="py-20 bg-blue-700 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-emerald-400 mb-2">Our Edge</h3>
+                <h2 class="text-3xl font-bold section-title mx-auto text-white">Technology Differentiators</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Block 1: Intelligent Data Collection & ML -->
+                <div class="lg:col-span-1 bg-blue-800 p-8 rounded-xl shadow-2xl">
+                    <span data-lucide="cpu" class="w-10 h-10 text-emerald-400 mb-4"></span>
+                    <h3 class="text-2xl font-bold mb-4">ML-Powered Site Analysis</h3>
+                    <p class="mb-4 text-blue-200">Our algorithms convert raw data into actionable insights, ensuring precision where it matters most.</p>
+                    <ul class="space-y-3 text-sm text-blue-100">
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">Interactive Mapping:</span> Users draw boundaries on a GIS map for precise area calculation.</li>
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">CNN Model:</span> Classifies rooftop material for filtration needs.</li>
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">XGBoost:</span> Analyzes soil data for recharge efficiency calculation.</li>
+                    </ul>
+                </div>
+
+                <!-- Block 2: Visualization & Implementation -->
+                <div class="lg:col-span-1 bg-blue-800 p-8 rounded-xl shadow-2xl">
+                    <span data-lucide="eye" class="w-10 h-10 text-emerald-400 mb-4"></span>
+                    <h3 class="text-2xl font-bold mb-4">Visualization & Implementation</h3>
+                    <p class="mb-4 text-blue-200">We make planning tangible and connect users with verified professionals.</p>
+                    <ul class="space-y-3 text-sm text-blue-100">
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">AR-Assisted Planning (Unity):</span> Overlay life-size 3D structures on real environments for visualization.</li>
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">Verified Contractor Platform:</span> Directory of government-approved installers with ratings and portfolios.</li>
+                    </ul>
+                </div>
+
+                <!-- Block 3: Automation & Sustainability -->
+                <div class="lg:col-span-1 bg-blue-800 p-8 rounded-xl shadow-2xl">
+                    <span data-lucide="zap" class="w-10 h-10 text-emerald-400 mb-4"></span>
+                    <h3 class="text-2xl font-bold mb-4">Automation & Sustainability</h3>
+                    <p class="mb-4 text-blue-200">Building for the long term with dynamic costing and smart maintenance.</p>
+                    <ul class="space-y-3 text-sm text-blue-100">
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">Real-Time Cost Estimation:</span> Dynamic engine combines material rates and contractor quotes.</li>
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">Predictive Maintenance:</span> ML algorithms forecast structure lifespan and send service reminders.</li>
+                        <li><span class="text-emerald-400 font-extrabold mr-2">&bull;</span> <span class="font-semibold">Smart Alert System:</span> Integration with municipal APIs for rainfall forecasts.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Viability and Impact (6. Viability and Impact) -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-sm font-semibold uppercase tracking-wider text-blue-600 mb-2">Long-Term Strategy</h3>
+                <h2 class="text-3xl font-bold text-gray-900 section-title mx-auto">Viability and Impact</h2>
+            </div>
+            
+            <div class="bg-gray-50 p-8 rounded-xl shadow-lg mb-12">
+                <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span data-lucide="scale" class="w-6 h-6 text-emerald-600 mr-3"></span>
+                    Scalability & Economic Model
+                </h3>
+                <!-- REMOVED ** and added font-semibold class where applicable for visual emphasis -->
+                <p class="text-gray-600">The platform is designed for phased rollout and national expansion. Our economic model is supported by <span class="font-semibold">Public–Private Partnerships</span> for data and certification, and sustainable <span class="font-semibold">Contractor Commissions</span> and <span class="font-semibold">Predictive Maintenance Contracts</span> to ensure long-term, self-sustaining operations.</p>
+            </div>
+
+            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Value for Every Stakeholder</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <!-- Citizens -->
+                <div class="p-6 border border-blue-200 rounded-xl bg-blue-50">
+                    <span data-lucide="user" class="w-10 h-10 text-blue-600 mx-auto mb-4"></span>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Citizens</h4>
+                    <p class="text-gray-600">An easy, affordable, and compliant way to harvest rainwater, reducing utility bills and securing their water supply.</p>
+                </div>
+                <!-- Communities -->
+                <div class="p-6 border border-emerald-200 rounded-xl bg-emerald-50">
+                    <span data-lucide="users" class="w-10 h-10 text-emerald-600 mx-auto mb-4"></span>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Communities</h4>
+                    <p class="text-gray-600">Become fundamentally more water-secure, resilient to drought, and foster local conservation efforts.</p>
+                </div>
+                <!-- Government -->
+                <div class="p-6 border border-indigo-200 rounded-xl bg-indigo-50">
+                    <span data-lucide="building-2" class="w-10 h-10 text-indigo-600 mx-auto mb-4"></span>
+                    <h4 class="text-xl font-semibold mb-3 text-gray-800">Government</h4>
+                    <p class="text-gray-600">Benefits from increased, measurable adoption of conservation policies and simplified regulatory compliance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Closing (7. A Vision for the Future) -->
+    <footer class="bg-gray-900 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-4xl font-extrabold mb-4 text-emerald-400">
+                    Our Vision: Turn Every Rooftop into a Water Source
+                </h2>
+                <p class="text-xl text-gray-400 mb-8">
+                    Our solution empowers every individual to become a direct contributor to water sustainability. This isn't just an app; it's a movement towards a secure water future.
+                </p>
+                <div class="mt-8">
+                    <span class="text-lg font-semibold uppercase tracking-wider text-gray-500">
+                        <!-- UPDATED: Team name added here -->
+                        We are Team Hydro Techies
+                    </span>
+                    <p class="text-2xl font-bold mt-2 text-white">
+                        Let's Build a Water-Secure Future.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Initialize Lucide Icons -->
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
